@@ -50,8 +50,10 @@ in
     ] ++ map (market: { id = "hyperliquid-mainnet:${market}"; streams = hyperliquidStreams; }) hip3Markets;
     # HIP-4 contracts that settle on the price of a Hyperliquid instrument above,
     # as Hyperliquid lists them (jrx #236). They ride those instruments'
-    # connections, so each stream here must be one they record
-    settings.hyperliquid_outcomes.streams = [ "trades" "bbo" "l2Book" "activeAssetCtx" ];
+    # connections, so each stream here must be one they record. Use l2Book-fast
+    # rather than bbo: Hyperliquid's HIP-4 bbo omits mirrored No-side orders,
+    # whereas l2Book and l2Book-fast merge both sides into the Yes book
+    settings.hyperliquid_outcomes.streams = [ "trades" "l2Book-fast" "l2Book" "activeAssetCtx" ];
   };
 
   # jrxd list and print on the command line, and the recordings readable by
