@@ -60,11 +60,11 @@
     "jrx": {
       "flake": false,
       "locked": {
-        "lastModified": 1795445336,
-        "narHash": "sha256-eamr7dF701JOBwJ+s6g5JLcBaQziPDnEpUQBfJoFX9E=",
+        "lastModified": 1796475886,
+        "narHash": "sha256-eBtrkrELkfdjKn+xZuUaA00IeK15ge9j+OqA3Zo03YI=",
         "ref": "main",
-        "rev": "0db97edfb1ecb8874ce652fd5d89a43f2bcb0b38",
-        "revCount": 634,
+        "rev": "e43f4c3f3d457a8881bff08fbf25b16df4187a53",
+        "revCount": 731,
         "type": "git",
         "url": "ssh://git@github.com/JoaoTRoxo/jrx.git"
       },
