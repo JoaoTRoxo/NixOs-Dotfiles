@@ -19,12 +19,20 @@ let
     "xyz:DRAM" "xyz:BRENTOIL" "xyz:MSFT" "xyz:SPCX" "xyz:SMSN"
     "xyz:INTC" "xyz:META" "xyz:NVDA" "xyz:MRVL" "xyz:AMD"
   ];
+  # Lean 3-stream set (bbo + trades + activeAssetCtx) for extra Growth-Mode HIP-3
+  # markets: everything jrx-lab sim needs at 3 HL subscription slots per market.
+  hip3LeanStreams = [ "trades" "bbo" "activeAssetCtx" ];
+  hip3ExtraMarkets = [
+    "xyz:KORU" "xyz:EWY" "xyz:KIOXIA" "xyz:CXMT" "xyz:SOXS"
+    "xyz:NATGAS" "xyz:EUR" "xyz:TSLA" "xyz:ANT" "xyz:AAPL" "xyz:CRWV"
+  ];
   binanceTradfiStreams = [ "trade" "bookTicker" ];
   # Deep 24/7 Binance USD-M TradFi leaders paired 1-to-1 with HIP-3 markets above.
   # Trade + bookTicker only (skipping depth@100ms) keeps connections and disk lean.
   binanceTradfiMarkets = [
     "BZUSDT" "CLUSDT" "SOXLUSDT" "NVDAUSDT" "MUUSDT"
     "SKHYNIXUSDT" "SAMSUNGUSDT" "XAGUSDT" "QQQUSDT" "SPYUSDT"
+    "NATGASUSDT" "TSLAUSDT" "SOXSUSDT" "CRWVUSDT" "AAPLUSDT"
   ];
 in
 {
@@ -56,6 +64,7 @@ in
       { id = "binance-usdm:BTCUSDT"; streams = [ "trade" "bookTicker" "depth@100ms" "markPrice@1s" "forceOrder" "openInterest" ]; }
     ]
       ++ map (market: { id = "hyperliquid-mainnet:${market}"; streams = hyperliquidStreams; }) hip3Markets
+      ++ map (market: { id = "hyperliquid-mainnet:${market}"; streams = hip3LeanStreams; }) hip3ExtraMarkets
       ++ map (market: { id = "binance-usdm:${market}"; streams = binanceTradfiStreams; }) binanceTradfiMarkets;
     # HIP-4 contracts that settle on the price of a Hyperliquid instrument above,
     # as Hyperliquid lists them (jrx #236). They ride those instruments'
