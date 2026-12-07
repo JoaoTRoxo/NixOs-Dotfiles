@@ -19,6 +19,13 @@ let
     "xyz:DRAM" "xyz:BRENTOIL" "xyz:MSFT" "xyz:SPCX" "xyz:SMSN"
     "xyz:INTC" "xyz:META" "xyz:NVDA" "xyz:MRVL" "xyz:AMD"
   ];
+  binanceTradfiStreams = [ "trade" "bookTicker" ];
+  # Deep 24/7 Binance USD-M TradFi leaders paired 1-to-1 with HIP-3 markets above.
+  # Trade + bookTicker only (skipping depth@100ms) keeps connections and disk lean.
+  binanceTradfiMarkets = [
+    "BZUSDT" "CLUSDT" "SOXLUSDT" "NVDAUSDT" "MUUSDT"
+    "SKHYNIXUSDT" "SAMSUNGUSDT" "XAGUSDT" "QQQUSDT" "SPYUSDT"
+  ];
 in
 {
   imports = [ "${inputs.jrx}/packaging/nix/jrxd-service.nix" ];
@@ -47,7 +54,9 @@ in
       { id = "hyperliquid-mainnet:BTC"; streams = hyperliquidStreams; }
       { id = "binance-spot:BTCUSDT"; streams = [ "trade" "bookTicker" "bestBidAsk-sbe" "depth-sbe" ]; }
       { id = "binance-usdm:BTCUSDT"; streams = [ "trade" "bookTicker" "depth@100ms" "markPrice@1s" "forceOrder" "openInterest" ]; }
-    ] ++ map (market: { id = "hyperliquid-mainnet:${market}"; streams = hyperliquidStreams; }) hip3Markets;
+    ]
+      ++ map (market: { id = "hyperliquid-mainnet:${market}"; streams = hyperliquidStreams; }) hip3Markets
+      ++ map (market: { id = "binance-usdm:${market}"; streams = binanceTradfiStreams; }) binanceTradfiMarkets;
     # HIP-4 contracts that settle on the price of a Hyperliquid instrument above,
     # as Hyperliquid lists them (jrx #236). They ride those instruments'
     # connections, so each stream here must be one they record. Use l2Book-fast
