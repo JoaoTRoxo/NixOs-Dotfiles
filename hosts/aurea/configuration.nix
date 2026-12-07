@@ -24,6 +24,7 @@
       ../../profiles/radicale.nix
       ../../profiles/vdirsyncer-bridge.nix
       ../../profiles/jrxd.nix
+      ../../profiles/jrxd-offload.nix
       ../../profiles/pulse.nix
       ../../profiles/treino.nix
       ../../profiles/cp-seat-watch.nix
