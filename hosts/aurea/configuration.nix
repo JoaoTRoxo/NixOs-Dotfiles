@@ -28,6 +28,7 @@
       ../../profiles/pulse.nix
       ../../profiles/treino.nix
       ../../profiles/cp-seat-watch.nix
+      ../../profiles/tsb-docs.nix
     ];
 
   boot.loader.grub.enable = true;

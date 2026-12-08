@@ -19,4 +19,8 @@ in {
     "pulse-anthropic.age".publicKeys = [ aurea roxo ];
     "pulse-github.age".publicKeys = [ aurea roxo ];
     "pulse-jellyfin.age".publicKeys = [ aurea roxo ];
+    "tsb-docs-tunnel-token.age".publicKeys = [ aurea roxo ];
+    "tsb-docs-deploy-key.age".publicKeys = [ aurea roxo ];
+    "tsb-docs-webhook-token.age".publicKeys = [ aurea roxo ];
+    "tsb-docs-oauth-secret.age".publicKeys = [ aurea roxo ];
     }
