@@ -5,11 +5,9 @@
     
     [
       ../../profiles/monitoring.nix
-      ../../profiles/docker.nix
       ../../profiles/media.nix
       ../../profiles/jellyfin.nix
       ../../profiles/network/aurea.nix
-      ../../profiles/gitea.nix
       ../../profiles/hardware/aurea-hw.nix
       ../../profiles/cloudflare-tunnel.nix
       ../../profiles/adguard.nix

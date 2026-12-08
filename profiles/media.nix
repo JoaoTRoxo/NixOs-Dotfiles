@@ -1,98 +1,156 @@
-{ config, pkgs, ... }:
+{ config, lib, pkgs, ... }:
 
-# The automated torrent/media stack. Jellyfin itself runs natively (jellyfin.nix);
-# image updates are handled by the daily timer in docker.nix.
+# Native media/torrent stack (migrated off Docker). Every service runs as
+# aurea:users so hardlinks between /data/torrents and /data/{movies,series,anime}
+# work cleanly, and BindPaths shows them the same /data (and /config where needed)
+# layout their existing databases expect.
+#
+# Web UIs stay off the LAN via the NixOS firewall (reachable over Tailscale, or
+# via Caddy/Cloudflare for Seerr); only BitTorrent P2P (6881) is open on the LAN.
 let
-  env = {
-    PUID = "1000"; # aurea
-    PGID = "100";  # users
-    TZ = "Europe/Lisbon";
-  };
+  migrateDockerBridgeSQLite = db: table: ''
+    if [ -f ${db} ]; then
+      ${pkgs.sqlite}/bin/sqlite3 ${db} \
+        "UPDATE ${table} SET Settings = replace(Settings, '172.17.0.1', '127.0.0.1') WHERE Settings LIKE '%172.17.0.1%';"
+    fi
+  '';
 in
 {
+  # Empty mount points for BindPaths (merged with profiles/jellyfin.nix)
+  systemd.tmpfiles.settings.mediaMountPoints = {
+    "/config".d.mode = "0755";
+    "/data".d.mode = "0755";
+  };
+
   services.caddy.virtualHosts."http://requests.joaoroxo.com" = {
     extraConfig = ''
       reverse_proxy 127.0.0.1:5055
-      '';
+    '';
   };
 
   services.cloudflared.tunnels."8d582240-9666-4ad0-ae5d-6215bd6dcad3".ingress."requests.joaoroxo.com" = {
     service = "http://localhost:80";
   };
 
-  virtualisation.oci-containers.containers = {
+  # BitTorrent P2P port on the LAN; WebUI (8080) stays Tailscale/localhost only
+  networking.firewall = {
+    allowedTCPPorts = [ 6881 ];
+    allowedUDPPorts = [ 6881 ];
+  };
 
-    qbittorrent = {
-      image = "lscr.io/linuxserver/qbittorrent:latest";
-      # We now expose the WebUI and P2P ports directly to the host
-      ports = [
-        "8080:8080"      # Web UI
-        "6881:6881"      # BitTorrent TCP
-        "6881:6881/udp"  # BitTorrent UDP
-      ];
-      environment = env // { WEBUI_PORT = "8080"; };
-      volumes = [
-        "/home/aurea/data:/data"
+  services.qbittorrent = {
+    enable = true;
+    user = "aurea";
+    group = "users";
+    profileDir = "/var/lib/qbittorrent";
+    webuiPort = 8080;
+    openFirewall = false;
+  };
+  # The container stored config/BT_backup directly under /var/lib/qbittorrent/qBittorrent
+  # via XDG_*=/config rather than --profile's config/ & data/ subdirs.
+  systemd.tmpfiles.settings.qbittorrent = lib.mkForce { };
+  systemd.services.qbittorrent = {
+    environment = {
+      XDG_CONFIG_HOME = "/config";
+      XDG_DATA_HOME = "/config";
+      HOME = "/config";
+    };
+    serviceConfig = {
+      ExecStart = lib.mkForce "${lib.getExe config.services.qbittorrent.package} --webui-port=8080";
+      BindPaths = [
         "/var/lib/qbittorrent:/config"
-      ];
-    };
-
-    sonarr = {
-      image = "lscr.io/linuxserver/sonarr:latest";
-      ports = [ "8989:8989" ];
-      environment = env;
-      volumes = [
         "/home/aurea/data:/data"
-        "/var/lib/sonarr:/config"
       ];
+      ProtectHome = lib.mkForce false;
     };
+  };
 
-    radarr = {
-      image = "lscr.io/linuxserver/radarr:latest";
-      ports = [ "7878:7878" ];
-      environment = env;
-      volumes = [
-        "/home/aurea/data:/data"
-        "/var/lib/radarr:/config"
-      ];
+  services.sonarr = {
+    enable = true;
+    dataDir = "/var/lib/sonarr";
+    user = "aurea";
+    group = "users";
+  };
+  systemd.services.sonarr = {
+    # One-time migration from the old Docker bridge IP (docker0 is gone)
+    preStart =
+      migrateDockerBridgeSQLite "/var/lib/sonarr/sonarr.db" "DownloadClients"
+      + migrateDockerBridgeSQLite "/var/lib/sonarr/sonarr.db" "Indexers";
+    serviceConfig = {
+      BindPaths = [ "/home/aurea/data:/data" ];
+      ProtectHome = lib.mkForce false;
     };
+  };
 
-    jellyseerr = {
-      image = "ghcr.io/seerr-team/seerr:latest"; # active, well-maintained image
-      ports = [ "5055:5055" ];
-      environment = env;
-      volumes = [
-        "/var/lib/jellyseerr:/app/config" # Persistent state folder
-      ];
+  services.radarr = {
+    enable = true;
+    dataDir = "/var/lib/radarr";
+    user = "aurea";
+    group = "users";
+  };
+  systemd.services.radarr.serviceConfig = {
+    BindPaths = [ "/home/aurea/data:/data" ];
+    ProtectHome = lib.mkForce false;
+  };
+
+  services.prowlarr.enable = true;
+  systemd.services.prowlarr = {
+    preStart = migrateDockerBridgeSQLite "/var/lib/prowlarr/prowlarr.db" "Applications";
+    serviceConfig = {
+      # Keep existing /var/lib/prowlarr owned by aurea:users instead of DynamicUser's /var/lib/private
+      DynamicUser = lib.mkForce false;
+      StateDirectory = lib.mkForce "";
+      User = "aurea";
+      Group = "users";
     };
+  };
 
-    prowlarr = {
-      image = "lscr.io/linuxserver/prowlarr:latest";
-      ports = [ "9696:9696" ];
-      environment = env;
-      volumes = [ "/var/lib/prowlarr:/config" ];
-    };
-
-    bazarr = {
-      image = "lscr.io/linuxserver/bazarr:latest";
-      ports = [ "6767:6767" ];
-      environment = env;
-      volumes = [
-        "/home/aurea/data:/data"
+  services.bazarr = {
+    enable = true;
+    dataDir = "/var/lib/bazarr";
+    user = "aurea";
+    group = "users";
+  };
+  systemd.services.bazarr = {
+    preStart = ''
+      if [ -f /var/lib/bazarr/config/config.yaml ] && ${pkgs.gnugrep}/bin/grep -q '172\.17\.0\.1' /var/lib/bazarr/config/config.yaml; then
+        ${pkgs.gnused}/bin/sed -i 's/172\.17\.0\.1/127.0.0.1/g' /var/lib/bazarr/config/config.yaml
+      fi
+    '';
+    serviceConfig = {
+      BindPaths = [
         "/var/lib/bazarr:/config"
+        "/home/aurea/data:/data"
       ];
+      ProtectHome = lib.mkForce false;
     };
+  };
 
-    byparr = {
-      image = "ghcr.io/flaresolverr/flaresolverr:latest";
-      ports = [ "8191:8191" ];
+  services.seerr = {
+    enable = true;
+    port = 5055;
+    configDir = "/var/lib/jellyseerr";
+  };
+  systemd.services.seerr.serviceConfig = {
+    # Keep existing /var/lib/jellyseerr (also read via LoadCredential by seerr-telegram,
+    # seerr-subtitles and pulse) instead of DynamicUser's /var/lib/private
+    DynamicUser = lib.mkForce false;
+    StateDirectory = lib.mkForce "";
+    User = "aurea";
+    Group = "users";
+    ReadWritePaths = [ "/var/lib/jellyseerr" ];
+  };
+
+  # Needed by Prowlarr for 1337x Cloudflare challenges
+  services.flaresolverr = {
+    enable = true;
+    port = 8191;
+  };
+  systemd.services.flaresolverr = {
+    environment.LOG_LEVEL = "info";
+    serviceConfig = {
       # Headless Chromium + SwiftShader can spike all cores on the Q6600
-      extraOptions = [ "--cpus=1.0" ];
-      environment = {
-        LOG_LEVEL = "info";
-        TZ = "Europe/Lisbon";
-      };
+      CPUQuota = "100%";
     };
-
   };
 }

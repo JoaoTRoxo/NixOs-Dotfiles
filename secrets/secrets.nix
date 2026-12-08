@@ -4,8 +4,6 @@ let
 	hosts = [ aurea roxo ];
 in {
     "vault-tunnel.age".publicKeys = [ aurea roxo ];
-    "grafana-secret-key.age".publicKeys = [ aurea roxo ];
-    "grafana-secret.age".publicKeys = [ aurea roxo ];
     "couchdb-secret.age".publicKeys = [ aurea roxo ];
     "radicale-users.age".publicKeys = [ aurea roxo ];
     "icloud-app-pass.age".publicKeys = [ aurea roxo ];

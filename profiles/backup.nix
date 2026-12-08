@@ -8,8 +8,6 @@ let
   staging = "/var/backup/aurea";
   laptopKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEhcswCE3bAp2cKDa4vwnJQ2hKWIPJBQyvFibolGhpCC roxo@archlinux aurea-backup";
   sources = {
-    gitea = "/var/lib/gitea";
-    grafana = "/var/lib/grafana";
     radicale = "/var/lib/radicale";
     obsidian-couchdb = "/var/lib/obsidian-couchdb";
     adguardhome = "/var/lib/private/AdGuardHome";

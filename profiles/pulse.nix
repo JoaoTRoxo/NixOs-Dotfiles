@@ -53,13 +53,13 @@ let
     services =
       map (s: s // { group = "Media"; }) [
         (web "Jellyfin" "https://stream.joaoroxo.com" // { unit = "jellyfin.service"; })
-        (web "Seerr" "https://requests.joaoroxo.com" // { unit = "docker-jellyseerr.service"; })
-        (web "Sonarr" (tailnet 8989) // { unit = "docker-sonarr.service"; })
-        (web "Radarr" (tailnet 7878) // { unit = "docker-radarr.service"; })
-        (web "Prowlarr" (tailnet 9696) // { unit = "docker-prowlarr.service"; })
-        (web "qBittorrent" (tailnet 8080) // { unit = "docker-qbittorrent.service"; })
-        (web "Bazarr" (tailnet 6767) // { unit = "docker-bazarr.service"; })
-        { name = "Byparr"; unit = "docker-byparr.service"; }
+        (web "Seerr" "https://requests.joaoroxo.com" // { unit = "seerr.service"; })
+        (web "Sonarr" (tailnet 8989) // { unit = "sonarr.service"; })
+        (web "Radarr" (tailnet 7878) // { unit = "radarr.service"; })
+        (web "Prowlarr" (tailnet 9696) // { unit = "prowlarr.service"; })
+        (web "qBittorrent" (tailnet 8080) // { unit = "qbittorrent.service"; })
+        (web "Bazarr" (tailnet 6767) // { unit = "bazarr.service"; })
+        { name = "FlareSolverr"; unit = "flaresolverr.service"; }
         { name = "Seerr on Telegram"; unit = "seerr-telegram.service"; }
         { name = "Subtitle requests"; unit = "seerr-subtitles.service"; }
       ]
@@ -67,10 +67,8 @@ let
         { name = "jrxd recorder"; unit = "jrxd.service"; }
         (web "Treino" (tailnet 8585) // { unit = "treino.service"; })
         { name = "CP Seat Watch"; unit = "cp-seat-watch.service"; }
-        (web "Gitea" "https://git.joaoroxo.com" // { unit = "gitea.service"; })
-        (web "Grafana" "https://monitor.joaoroxo.com" // { unit = "grafana.service"; })
         (web "Radicale" "https://calendar.joaoroxo.com" // { unit = "radicale.service"; })
-        { name = "Obsidian sync"; unit = "docker-obsidian-couchdb.service"; }
+        { name = "Obsidian sync"; unit = "couchdb.service"; }
       ]
       ++ map (s: s // { group = "Infrastructure"; }) [
         { name = "Cloudflare tunnel"; unit = "cloudflared-tunnel-8d582240-9666-4ad0-ae5d-6215bd6dcad3.service"; }
@@ -78,7 +76,6 @@ let
         { name = "Tailscale"; unit = "tailscaled.service"; }
         (web "AdGuard Home" (tailnet 3000) // { unit = "adguardhome.service"; })
         (web "Prometheus" (tailnet config.services.prometheus.port) // { unit = "prometheus.service"; })
-        { name = "Docker"; unit = "docker.service"; }
         { name = "smartd"; unit = "smartd.service"; }
         { name = "chrony"; unit = "chronyd.service"; }
       ];
@@ -86,17 +83,17 @@ let
     # Timers: the last run's result, and a warning when one stops running
     jobs = [
       { unit = "backup-snapshot"; name = "Nightly backup snapshot"; max_age_hours = 36; }
+      { unit = "jrxd-offload"; name = "jrxd Drive offload"; max_age_hours = 36; }
       { unit = "server-alerts"; name = "Alert checks"; max_age_hours = 1; }
       { unit = "vdirsyncer-sync"; name = "iCloud calendar sync"; max_age_hours = 1; }
       { unit = "recyclarr"; name = "Recyclarr"; max_age_hours = 36; }
-      { unit = "oci-containers-update"; name = "Container image updates"; max_age_hours = 36; }
       { unit = "nix-gc"; name = "Nix garbage collection"; max_age_hours = 192; }
       { unit = "fstrim"; name = "fstrim"; max_age_hours = 192; }
     ];
 
     # What its buttons may restart or run. Not Infrastructure: restarting that
-    # could cut off the way in (Tailscale, Caddy, the tunnel) or take every
-    # container with it (Docker), and there's no login on the page.
+    # could cut off the way in (Tailscale, Caddy, the tunnel), and there's no
+    # login on the page.
     manage =
       map (s: s.unit) (lib.filter (s: s.group != "Infrastructure") services)
       ++ map (j: "${j.unit}.service") jobs;
@@ -105,8 +102,6 @@ let
     endpoints = [
       (web "stream.joaoroxo.com" "https://stream.joaoroxo.com/health")
       (web "requests.joaoroxo.com" "https://requests.joaoroxo.com/")
-      (web "git.joaoroxo.com" "https://git.joaoroxo.com/")
-      (web "monitor.joaoroxo.com" "https://monitor.joaoroxo.com/api/health")
       (web "calendar.joaoroxo.com" "https://calendar.joaoroxo.com/")
       (web "sync.joaoroxo.com" "https://sync.joaoroxo.com/")
     ];

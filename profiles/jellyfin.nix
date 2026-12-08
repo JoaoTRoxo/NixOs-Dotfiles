@@ -36,8 +36,8 @@ in
     # from pegging all 4 cores on the Core 2 Quad Q6600.
     CPUQuota = "100%";
   };
-  # Empty mount points for the binds above
-  systemd.tmpfiles.settings.jellyfinMountPoints = {
+  # Empty mount points for the binds above (merged with profiles/media.nix)
+  systemd.tmpfiles.settings.mediaMountPoints = {
     "/config".d.mode = "0755";
     "/data".d.mode = "0755";
   };
