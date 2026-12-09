@@ -1,4 +1,4 @@
-{ config, inputs, ... }:
+{ config, inputs, pkgs, ... }:
 
 # jrxd, JRX's recorder of public market data (ADR-033 in JoaoTRoxo/jrx), writes
 # raw capture files to the second disk. To update it: nix flake update jrx, nix
@@ -55,6 +55,19 @@ in
 
   services.jrxd = {
     enable = true;
+    # 1. nixpkgs' cargo-setup-hook exports ZSTD_SYS_USE_PKG_CONFIG=1 and
+    #    LIBSQLITE3_SYS_USE_PKG_CONFIG=1, so jrxd links system zstd and sqlite.
+    # 2. chacha20 0.10.1's SSE2 backend calls SSE4.1 _mm_extract_epi32, which
+    #    LLVM 23 (rustc 1.99.1) emits as `extractps` -> SIGILL on the Q6600.
+    #    Force chacha20's pure-Rust soft backend.
+    # 3. Disable fat LTO on the Q6600 to keep rebuilds reasonable.
+    package = (pkgs.callPackage "${inputs.jrx}/packaging/nix/jrxd.nix" { }).overrideAttrs (old: {
+      nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [ pkgs.pkg-config ];
+      buildInputs = (old.buildInputs or [ ]) ++ [ pkgs.zstd pkgs.sqlite ];
+      RUSTFLAGS = ''--cfg chacha20_backend="soft"'';
+      CARGO_PROFILE_RELEASE_LTO = "false";
+      CARGO_PROFILE_RELEASE_CODEGEN_UNITS = "4";
+    });
     inherit dataDir;
     binanceApiKeyFile = config.age.secrets.jrxd-binance-key.path;
     # Hyperliquid instruments of a stream share one connection (jrx #201)
