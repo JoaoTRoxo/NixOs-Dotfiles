@@ -20,6 +20,8 @@ let
       project = "tecnicosb/se/docsse";
       siteDevUrl = "https://dev.tsb-docs-se.pages.dev";
       admins = [ "joao.roxo@tecnico.ulisboa.pt" "matthaus.wany@tecnico.ulisboa.pt" ];
+      oauthClientId = "dcfdf92b3fbd4a8b1dc6a8f8b6f32ca946757bbba9b4c64f485c17541e5ad21e";
+      oauthSecret = "tsb-docs-oauth-secret";
     };
     tsb-docs-saut = {
       description = "Técnico Solar Boat SAut Documentation Server";
@@ -29,6 +31,8 @@ let
       project = "tecnicosb/saut/docssaut";
       siteDevUrl = null;
       admins = [ "joao.roxo@tecnico.ulisboa.pt" ];
+      oauthClientId = "b6797350507e8aeb1a322a0741b1d581fdaa6902d85d96be256ce70e462789bd";
+      oauthSecret = "tsb-docs-oauth-secret-saut";
     };
   };
 
@@ -56,12 +60,12 @@ let
 
       SITE_PROD_URL = i.origin;
 
-      # One GitLab OAuth app serves every instance; each origin's
-      # /api/auth/callback must be listed in the app's redirect URIs.
+      # One GitLab OAuth app per instance; each origin's
+      # /api/auth/callback must be listed in that app's redirect URIs.
       AUTH_MODE = "gitlab";
       GITLAB_OAUTH_BASE_URL = "https://gitlab.rnl.tecnico.ulisboa.pt";
-      GITLAB_OAUTH_CLIENT_ID = "dcfdf92b3fbd4a8b1dc6a8f8b6f32ca946757bbba9b4c64f485c17541e5ad21e";
-      GITLAB_OAUTH_CLIENT_SECRET_FILE = secrets.tsb-docs-oauth-secret.path;
+      GITLAB_OAUTH_CLIENT_ID = i.oauthClientId;
+      GITLAB_OAUTH_CLIENT_SECRET_FILE = secrets.${i.oauthSecret}.path;
       GITLAB_REQUIRED_PROJECT = i.project;
       SESSION_TTL_HOURS = "2160";
       ADMIN_EMAILS = lib.concatStringsSep "," i.admins;
@@ -128,6 +132,13 @@ in
 
   age.secrets.tsb-docs-oauth-secret = {
     file = ../secrets/tsb-docs-oauth-secret.age;
+    owner = "tsb-docs";
+    group = "tsb-docs";
+    mode = "0400";
+  };
+
+  age.secrets.tsb-docs-oauth-secret-saut = {
+    file = ../secrets/tsb-docs-oauth-secret-saut.age;
     owner = "tsb-docs";
     group = "tsb-docs";
     mode = "0400";
