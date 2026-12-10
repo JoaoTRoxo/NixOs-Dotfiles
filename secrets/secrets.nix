@@ -21,4 +21,5 @@ in {
     "tsb-docs-deploy-key.age".publicKeys = [ aurea roxo ];
     "tsb-docs-webhook-token.age".publicKeys = [ aurea roxo ];
     "tsb-docs-oauth-secret.age".publicKeys = [ aurea roxo ];
+    "tsb-docs-oauth-secret-saut.age".publicKeys = [ aurea roxo ];
     }
