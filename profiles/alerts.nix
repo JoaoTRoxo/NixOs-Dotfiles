@@ -75,7 +75,12 @@ in
         ExecStart = "${lib.getExe alerts} boot";
         StateDirectory = "server-alerts";
         MemoryMax = "32M";
+        # Telegram is unreachable when the boot happens during a network outage
+        # (2026-12-11); keep trying instead of failing once and staying silent
+        Restart = "on-failure";
+        RestartSec = "60s";
       };
+      unitConfig.StartLimitIntervalSec = 0;
     };
 
     # Weekly all-clear: if these stop arriving, the alerts themselves are broken

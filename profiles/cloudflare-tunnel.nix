@@ -35,4 +35,12 @@
         default = "http_status:404";
     };
   };
+
+  # Never give up on the tunnel. After a boot with the LAN link down (2026-12-11,
+  # 42 min) cloudflared failed its DNS lookup 6 times in a second, hit systemd's
+  # start limit and stayed dead for 23 h, taking every public service with it
+  systemd.services."cloudflared-tunnel-8d582240-9666-4ad0-ae5d-6215bd6dcad3" = {
+    unitConfig.StartLimitIntervalSec = 0;
+    serviceConfig.RestartSec = "10s";
+  };
 }
