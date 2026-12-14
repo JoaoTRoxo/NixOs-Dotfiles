@@ -18,6 +18,11 @@
 #   pulse-github.age     a GitHub token (read access): GitHub without the
 #                        laptop
 #   pulse-jellyfin.age   a Jellyfin API key: who's watching what
+#   pulse-fenix.age      IST FenixEdu OAuth2 app credentials (FENIX_CLIENT_ID,
+#                        FENIX_CLIENT_SECRET, FENIX_REDIRECT_URI)
+#   pulse-telegram-uni.age
+#                        Telegram bot for uni deadline reminders and commands
+#                        (TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID)
 let
   port = 8484;
   tailscaleIp = "100.124.208.1";
@@ -26,6 +31,8 @@ let
     anthropic = ../secrets/pulse-anthropic.age;
     github = ../secrets/pulse-github.age;
     jellyfin = ../secrets/pulse-jellyfin.age;
+    fenix = ../secrets/pulse-fenix.age;
+    telegram-uni = ../secrets/pulse-telegram-uni.age;
   };
 
   web = name: url: { inherit name url; };
@@ -121,6 +128,15 @@ let
         work.label = "Work";
         app-tecnico-classes.label = "Classes";
         app-tecnico-evaluations = { label = "Evaluations"; kind = "evaluation"; };
+      };
+    };
+    uni = {
+      redirect_uri = "http://${tailscaleIp}:${toString port}/api/uni/callback";
+      radicale_calendar = "uni-deadlines";
+      ical_feeds = [ ];
+      telegram = {
+        notify_hours = [ 48 24 6 ];
+        digest_hour = 8;
       };
     };
     ai = { model = "claude-opus-5-5"; effort = "medium"; brief_after = 6; };
