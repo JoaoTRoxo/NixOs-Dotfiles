@@ -33,6 +33,8 @@ let
     jellyfin = ../secrets/pulse-jellyfin.age;
     fenix = ../secrets/pulse-fenix.age;
     telegram-uni = ../secrets/pulse-telegram-uni.age;
+    gemini = ../secrets/pulse-gemini.age;
+    uni-imap = ../secrets/pulse-uni-imap.age;
   };
 
   web = name: url: { inherit name url; };
@@ -134,6 +136,17 @@ let
       redirect_uri = "http://${tailscaleIp}:${toString port}/api/uni/callback";
       radicale_calendar = "uni-deadlines";
       ical_feeds = [ ];
+      imap = {
+        host = "mail.tecnico.ulisboa.pt";
+        port = 993;
+        folder = "INBOX";
+        lookback_days = 21;
+        max_messages = 90;
+        max_extract_per_run = 6;
+      };
+      gemini = {
+        model = "gemini-3.1-flash-lite";
+      };
       telegram = {
         notify_hours = [ 48 24 6 ];
         digest_hour = 8;

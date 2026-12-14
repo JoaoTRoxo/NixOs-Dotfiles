@@ -19,6 +19,8 @@ in {
     "pulse-jellyfin.age".publicKeys = [ aurea roxo ];
     "pulse-fenix.age".publicKeys = [ aurea roxo ];
     "pulse-telegram-uni.age".publicKeys = [ aurea roxo ];
+    "pulse-gemini.age".publicKeys = [ aurea roxo ];
+    "pulse-uni-imap.age".publicKeys = [ aurea roxo ];
     "tsb-docs-tunnel-token.age".publicKeys = [ aurea roxo ];
     "tsb-docs-deploy-key.age".publicKeys = [ aurea roxo ];
     "tsb-docs-webhook-token.age".publicKeys = [ aurea roxo ];
