@@ -16,6 +16,7 @@
   services.cp-seat-watch = {
     enable = true;
     mode = "bot";
+    apiListen = "127.0.0.1:8491";
     environmentFile = config.age.secrets.cp-seat-watch.path;
     settings = {
       journey = {

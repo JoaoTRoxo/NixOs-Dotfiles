@@ -151,6 +151,7 @@ let
         notify_hours = [ 48 24 6 ];
         digest_hour = 8;
       };
+      train_api = "http://127.0.0.1:8491";
     };
     ai = { model = "claude-opus-5-5"; effort = "medium"; brief_after = 6; };
   };
