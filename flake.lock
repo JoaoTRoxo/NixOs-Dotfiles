@@ -23,11 +23,11 @@
     "cp-seat-watch": {
       "flake": false,
       "locked": {
-        "lastModified": 1795460196,
-        "narHash": "sha256-on5fHAR0+Bzh3Iu7zJlb9BtVMK0WTnP+Ktp9vsxXoY4=",
+        "lastModified": 1797287832,
+        "narHash": "sha256-chVZdBXuUqCkGf0eQx74ZFqX8VwHMjJ93Qk0iESKc6c=",
         "ref": "main",
-        "rev": "98cd168d0b335dfa3fb93df9887a9bc8f8ccf10c",
-        "revCount": 9,
+        "rev": "4b28fc5a7d3a2b6f161f47a8fe97038b1f3f93f3",
+        "revCount": 11,
         "type": "git",
         "url": "ssh://git@github.com/JoaoTRoxo/cp-seat-watch.git"
       },
@@ -91,11 +91,11 @@
     "pulse": {
       "flake": false,
       "locked": {
-        "lastModified": 1797270684,
-        "narHash": "sha256-SBguz9FmTqr3l6skAkm5Npxf044x4Effgke2XLY+6EU=",
+        "lastModified": 1797287948,
+        "narHash": "sha256-9VkpFbMcyOLSAknhWDeXDYtfJEiApvjcZ+aanIMfl0o=",
         "ref": "main",
-        "rev": "2e0cefd8bc6be3227286ed5ef38ed9a54864f701",
-        "revCount": 26,
+        "rev": "89805c73746ce238fb6c05a359f8727d0b75cf50",
+        "revCount": 27,
         "type": "git",
         "url": "ssh://git@github.com/JoaoTRoxo/pulse.git"
       },
