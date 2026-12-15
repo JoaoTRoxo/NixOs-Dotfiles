@@ -146,6 +146,7 @@ let
       };
       gemini = {
         model = "gemini-3.1-flash-lite";
+        chat_model = "gemini-3.8-flash";
       };
       telegram = {
         notify_hours = [ 48 24 6 ];
