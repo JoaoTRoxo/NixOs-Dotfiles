@@ -153,6 +153,11 @@ let
       };
       train_api = "http://127.0.0.1:8491";
     };
+    aurea_tools = {
+      treino_url = "http://${tailscaleIp}:8585";
+      seerr_url = "http://127.0.0.1:5055";
+      seerr_credential = "seerr-settings";
+    };
     ai = { model = "claude-opus-5-5"; effort = "medium"; brief_after = 6; };
   };
 in
