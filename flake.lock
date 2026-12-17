@@ -91,11 +91,11 @@
     "pulse": {
       "flake": false,
       "locked": {
-        "lastModified": 1797334080,
-        "narHash": "sha256-4bgo9IfkVyVpVGVjAktRz9Gl25uTJf2Zkq4DkF7m2v0=",
+        "lastModified": 1797550539,
+        "narHash": "sha256-rUprM7rheRjUDNrhEo7XtdixxLsKqpTZ72B7mWMJAxE=",
         "ref": "main",
-        "rev": "630c8bc8f88a6ca5ed4d0c165bbcbefff7b157fe",
-        "revCount": 33,
+        "rev": "dbd41335332ef0cb20402c0a4986ca5de04438d9",
+        "revCount": 34,
         "type": "git",
         "url": "ssh://git@github.com/JoaoTRoxo/pulse.git"
       },
